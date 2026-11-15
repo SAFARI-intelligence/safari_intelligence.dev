@@ -11,10 +11,13 @@ import { useTheme } from "@/hooks/use-theme";
 import lionLogo from "@/assets/safari-lion-logo.jpg";
 
 const navLinks = [
-  { to: "/", label: "Discover", sw: "Tazama" },
-  { to: "/plan", label: "Plan a safari", sw: "Panga" },
-  { to: "/wildlife", label: "Wildlife", sw: "Wanyama" },
+  { to: "/wildlife", label: "The Wild", sw: "Wanyama" },
+  { to: "/coast", label: "The Coast", sw: "Pwani" },
+  { to: "/city", label: "The City", sw: "Mji" },
+  { to: "/plan", label: "AI Planner", sw: "Panga" },
+  { to: "/wis", label: "WIS", sw: "WIS" },
   { to: "/hotels", label: "Stays", sw: "Malazi" },
+  { to: "/about", label: "Impact", sw: "Impact" },
 ] as const;
 const drawerLinks = [
   { to: "/hotels", label: "Hotels & stays" }, { to: "/book", label: "Safari packages" },
@@ -23,9 +26,10 @@ const drawerLinks = [
   { to: "/about", label: "About SAFARI" },
 ] as const;
 const footerLinks = [
-  { to: "/plan", label: "Plan a safari" }, { to: "/hotels", label: "Places to stay" },
-  { to: "/stories", label: "Wildlife stories" }, { to: "/wis", label: "Explore WIS" },
-  { to: "/about", label: "Our story" },
+  { to: "/wildlife", label: "The Wild" }, { to: "/coast", label: "The Coast" },
+  { to: "/city", label: "The City" }, { to: "/plan", label: "AI Planner" },
+  { to: "/wis", label: "WIS" }, { to: "/hotels", label: "Stays" },
+  { to: "/about", label: "Our story & commitments" },
 ] as const;
 const mobileTabs: ReadonlyArray<{ to: "/" | "/plan" | "/wildlife" | "/book" | "/profile"; label: string; icon: IconName }> = [
   { to: "/", label: "Home", icon: "home" }, { to: "/plan", label: "Plan", icon: "ai" },
@@ -65,8 +69,8 @@ export function Shell({ children, fullBleed = false }: { children: React.ReactNo
             <img src={lionLogo} alt="" className="h-10 w-10 rounded-full object-cover ring-1 ring-scene-accent/30" />
             <div><p className="font-display text-xl font-semibold">SAFARI</p><p className="text-[10px] text-scene-muted">Kenya. Every world.</p></div>
           </Link>
-          <ul className="hidden items-center gap-1 lg:flex">
-            {navLinks.map((l) => <li key={l.to}><Button asChild variant={location.pathname === l.to ? "safari" : "navigation"} className="px-3"><Link to={l.to} aria-current={location.pathname === l.to ? "page" : undefined}>{lang === "EN" ? l.label : l.sw}</Link></Button></li>)}
+          <ul className="hidden items-center gap-0.5 xl:flex">
+            {navLinks.map((l) => <li key={l.to}><Button asChild variant={location.pathname === l.to ? "safari" : "navigation"} className="px-1.5 text-xs"><Link to={l.to} aria-current={location.pathname === l.to ? "page" : undefined}>{lang === "EN" ? l.label : l.sw}</Link></Button></li>)}
           </ul>
           <div className="flex items-center gap-1.5">
             <Button variant="navigation" size="icon" onClick={toggleTheme} className="hidden sm:inline-flex" aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"} title={theme === "dark" ? "Use light theme" : "Use dark theme"}>{theme === "dark" ? <Sun /> : <Moon />}</Button>

@@ -13,6 +13,7 @@ import buffaloImg from "@/assets/cheetah.jpg"; // file actually contains a buffa
 import giraffeImg from "@/assets/giraffe-real.jpg";
 import gorillaImg from "@/assets/gorilla-real.jpg";
 import coastImg from "@/assets/coast.jpg";
+import cityImg from "@/assets/city-nairobi.jpg";
 import savannaImg from "@/assets/wild-elephant-sunset.jpg";
 
 
@@ -25,6 +26,7 @@ export const images = {
   giraffe: giraffeImg,
   gorilla: gorillaImg,
   coast: coastImg,
+  city: cityImg,
   savanna: savannaImg,
 };
 

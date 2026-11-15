@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { Sparkles, ArrowRight, ChevronDown, Info, Leaf, Compass, MapPin } from "lucide-react";
+import { Sparkles, ArrowRight, ChevronDown, Info, Leaf, Compass, MapPin, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Shell } from "@/components/safari/Shell";
 import { parks, images } from "@/lib/safari-data";
@@ -214,15 +214,29 @@ function Index() {
 
         <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-12" aria-labelledby="discover-title">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div><p className="text-xs font-semibold text-maasai">Discover Kenya · Tazama</p><h2 id="discover-title" className="mt-2 font-display text-3xl sm:text-4xl">More than a game drive.</h2><p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">Open plains. Ocean air. A journey shaped by the places and people you want to meet.</p></div>
+            <div><p className="text-xs font-semibold text-maasai">Discover Kenya · Tazama</p><h2 id="discover-title" className="mt-2 font-display text-3xl sm:text-4xl">One country. Three worlds.</h2><p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">From open plains to the Indian Ocean and Nairobi’s green city life, explore Kenya at your own pace.</p></div>
             <Button asChild variant="outline"><Link to="/plan">Start with a plan <ArrowRight aria-hidden="true" /></Link></Button>
           </div>
           <div className="grid gap-5 md:grid-cols-3">
             {[
-              { image: images.elephants, alt: "Elephant in the grasslands beneath Kilimanjaro", label: "The savanna", title: "Make room for the wild.", body: "Explore wildlife stories before choosing your safari route.", to: "/stories" as const, action: "Read the stories" },
-              { image: images.coast, alt: "Clear Indian Ocean water beside Kenya's coast", label: "The coast", title: "Let the journey breathe.", body: "Bring coast, culture and a slower pace into your itinerary.", to: "/plan" as const, action: "Plan your journey" },
-              { image: images.giraffe, alt: "Giraffe standing among trees in the savanna", label: "A place to pause", title: "Stay close to the landscape.", body: "Browse the existing hotel collection and compare places to stay.", to: "/hotels" as const, action: "Explore stays" },
-            ].map((item) => <article key={item.title} className="group overflow-hidden rounded-lg border border-border bg-card"><Link to={item.to} className="block overflow-hidden" aria-label={item.action}><img src={item.image} alt={item.alt} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" /></Link><div className="p-5"><p className="text-xs font-semibold text-maasai">{item.label}</p><h3 className="mt-2 font-display text-2xl">{item.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.body}</p><Button asChild variant="link" className="mt-4 h-auto px-0 text-foreground"><Link to={item.to}>{item.action}<ArrowRight aria-hidden="true" /></Link></Button></div></article>)}
+              { image: images.elephants, alt: "Elephant in open Kenyan grassland", label: "World 01 · Wanyama", title: "The Wild", body: "Explore wildlife stories, park landscapes and sample WIS experiences.", to: "/wildlife" as const, action: "Explore the Wild", badge: "Wildlife stories · Sample data" },
+              { image: images.coast, alt: "Kenya’s Indian Ocean coastline", label: "World 02 · Pwani", title: "The Coast", body: "Meet the coast through Swahili heritage, ocean landscapes and editorial guides.", to: "/coast" as const, action: "Discover the Coast", badge: "Editorial preview · Not bookable" },
+              { image: images.city, alt: "Nairobi skyline above a green park at sunset", label: "World 03 · Mji", title: "The City", body: "Begin in Nairobi, where city culture and green spaces shape a different Kenya story.", to: "/city" as const, action: "Discover the City", badge: "Editorial preview · Not bookable" },
+            ].map((item) => <article key={item.title} className="group overflow-hidden rounded-lg border border-border bg-card"><Link to={item.to} className="block overflow-hidden" aria-label={item.action}><img src={item.image} alt={item.alt} loading="lazy" width={1600} height={1008} className="aspect-[4/3] w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" /></Link><div className="p-5"><p className="text-xs font-semibold text-maasai">{item.label}</p><h3 className="mt-2 font-display text-2xl">{item.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.body}</p><span className="mt-4 inline-flex rounded-sm border border-border px-2 py-1 text-[11px] text-muted-foreground">{item.badge}</span><Button asChild variant="link" className="mt-4 h-auto px-0 text-foreground"><Link to={item.to}>{item.action}<ArrowRight aria-hidden="true" /></Link></Button></div></article>)}
+          </div>
+        </section>
+
+        <section className="border-y border-border bg-secondary/35" aria-labelledby="products-title">
+          <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+            <div className="mb-8 max-w-2xl"><p className="text-xs font-semibold text-maasai">Four ways into the journey</p><h2 id="products-title" className="mt-2 font-display text-3xl sm:text-4xl">Useful today. Clear about what’s next.</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Each part of SAFARI has a clear purpose—and a visible boundary between what works and what is still being built.</p></div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { icon: Compass, title: "AI Travel Planner", purpose: "Shape a draft itinerary around your destinations, pace and interests.", status: "Beta · Draft itinerary", to: "/plan" as const, action: "Plan a safari" },
+                { icon: ShieldCheck, title: "WIS", purpose: "Explore sample wildlife stories, watchlists and zone-based experiences.", status: "Sample experience · Locations withheld", to: "/wis" as const, action: "Explore WIS" },
+                { icon: MapPin, title: "Stays & discovery", purpose: "Browse published accommodation listings and existing trip ideas.", status: "Partial · Checkout is simulated", to: "/hotels" as const, action: "Browse stays" },
+                { icon: Leaf, title: "Conservation", purpose: "Learn about responsible travel and SAFARI’s conservation commitments.", status: "Planned · No impact reporting", to: "/about#conservation" as const, action: "Our commitments" },
+              ].map((product) => <article key={product.title} className="flex min-h-64 flex-col border-t-2 border-gold px-1 pt-5"><product.icon className="h-5 w-5 text-maasai" aria-hidden="true" /><h3 className="mt-4 font-display text-xl">{product.title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{product.purpose}</p><p className="mt-4 text-xs font-semibold text-foreground">{product.status}</p><Button asChild variant="link" className="mt-auto h-11 justify-start px-0 text-foreground"><Link to={product.to}>{product.action}<ArrowRight aria-hidden="true" /></Link></Button></article>)}
+            </div>
           </div>
         </section>
 

@@ -219,7 +219,7 @@ function AboutPage() {
               <h3 className="mt-3 font-display text-2xl sm:text-3xl font-bold leading-tight">
                 {c.title}
               </h3>
-              <p className="mt-4 text-muted-foreground leading-relaxed">{c.body}</p>
+          <p className="mt-4 text-muted-foreground leading-relaxed">{c.body}</p>
             </motion.article>
           ))}
         </section>

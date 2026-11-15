@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Shell } from "@/components/safari/Shell";
 import { MaasaiDivider } from "@/components/safari/MaasaiDivider";
+import { images } from "@/lib/safari-data";
 
 export const Route = createFileRoute("/city")({
   head: () => ({
@@ -30,7 +31,7 @@ function Stage({ index, eyebrow, title, children }: { index: string; eyebrow: st
   return (
     <section className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
       <p className="text-xs font-semibold uppercase tracking-wider text-scene-accent">Stage {index} · {eyebrow}</p>
-      <h2 className="mt-2 font-display text-3xl leading-tight sm:text-4xl">{title}</h2>
+            <h2 className="mt-2 font-display text-3xl leading-tight sm:text-4xl">{title}</h2>
       <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground sm:text-base">{children}</div>
     </section>
   );
@@ -41,11 +42,8 @@ function CityPage() {
     <Shell>
       <article className="world-city pb-16">
         <section className="relative overflow-hidden rounded-lg bg-scene text-scene-foreground">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{ background: "linear-gradient(135deg, var(--scene), color-mix(in oklab, var(--scene) 72%, var(--maasai)))" }}
-          />
+          <img src={images.city} alt="Nairobi skyline above a green city park at sunset" width={1600} height={1008} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="safari-photo-shade absolute inset-0" />
           <div className="relative px-5 py-14 sm:px-10 sm:py-20 lg:px-16">
             <div className="max-w-xl">
               <div className="flex flex-wrap items-center gap-2">

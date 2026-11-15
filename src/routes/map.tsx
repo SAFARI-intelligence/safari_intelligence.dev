@@ -1,19 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Shell } from "@/components/safari/Shell";
 import { SafariMap, type MapMarker } from "@/components/safari/SafariMap";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, MapPin, BedDouble, PawPrint } from "lucide-react";
+import { BedDouble, Info, Loader2, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/map")({
   head: () => ({
     meta: [
-      { title: "Live Map · SAFARI" },
-      {
-        name: "description",
-        content:
-          "Live wildlife tracking and hotel discovery across Kenya — see animals, lodges, and routes in real time.",
-      },
+      { title: "Kenya Map · SAFARI" },
+      { name: "description", content: "Explore published stays across Kenya. Wildlife locations are withheld while safety protections are verified." },
+      { property: "og:title", content: "Kenya Map · SAFARI" },
+      { property: "og:description", content: "Explore published stays across Kenya. Wildlife locations are withheld while safety protections are verified." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: MapPage,
@@ -28,157 +29,80 @@ type Hotel = {
   price_min: number;
 };
 
-type Story = { id: string; name: string; slug: string; hero_image: string | null };
-type Loc = { id: string; story_id: string; latitude: number; longitude: number };
-
 function MapPage() {
   const [hotels, setHotels] = useState<Hotel[]>([]);
-  const [stories, setStories] = useState<Story[]>([]);
-  const [locations, setLocations] = useState<Record<string, Loc>>({});
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"all" | "animals" | "hotels">("all");
+  const [filter, setFilter] = useState<"all" | "stays">("all");
 
-  // Initial load
   useEffect(() => {
-    (async () => {
-      const [h, s, l] = await Promise.all([
-        supabase.from("hotels").select("id,name,latitude,longitude,park,price_min").eq("is_published", true),
-        supabase.from("animal_stories").select("id,name,slug,hero_image"),
-        supabase
-          .from("animal_locations")
-          .select("id,story_id,latitude,longitude")
-          .order("recorded_at", { ascending: false }),
-      ]);
-      setHotels((h.data as Hotel[]) || []);
-      setStories((s.data as Story[]) || []);
-      const latest: Record<string, Loc> = {};
-      ((l.data as Loc[]) || []).forEach((row) => {
-        if (!latest[row.story_id]) latest[row.story_id] = row;
-      });
-      setLocations(latest);
-      setLoading(false);
-    })();
-  }, []);
-
-  // Realtime: listen to new animal locations
-  useEffect(() => {
-    const channel = supabase
-      .channel("animal-locations-feed")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "animal_locations" },
-        (payload) => {
-          const row = payload.new as Loc;
-          setLocations((prev) => ({ ...prev, [row.story_id]: row }));
+    let cancelled = false;
+    void supabase
+      .from("hotels")
+      .select("id,name,latitude,longitude,park,price_min")
+      .eq("is_published", true)
+      .then(({ data }) => {
+        if (!cancelled) {
+          setHotels((data as Hotel[]) || []);
+          setLoading(false);
         }
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, []);
-
-  // Client-side simulation: every 6s, drift each animal by a small random walk
-  // and persist (best-effort; ignored if user lacks support role due to RLS).
-  useEffect(() => {
-    if (!stories.length) return;
-    const id = setInterval(() => {
-      setLocations((prev) => {
-        const next = { ...prev };
-        stories.forEach((s) => {
-          const cur = next[s.id];
-          if (!cur) return;
-          const lat = cur.latitude + (Math.random() - 0.5) * 0.02;
-          const lng = cur.longitude + (Math.random() - 0.5) * 0.02;
-          next[s.id] = { ...cur, latitude: lat, longitude: lng };
-        });
-        return next;
       });
-    }, 6000);
-    return () => clearInterval(id);
-  }, [stories]);
+    return () => { cancelled = true; };
+  }, []);
 
   const markers: MapMarker[] = useMemo(() => {
-    const out: MapMarker[] = [];
-    if (filter !== "hotels") {
-      stories.forEach((s) => {
-        const loc = locations[s.id];
-        if (!loc) return;
-        out.push({
-          id: `animal-${s.id}`,
-          lat: loc.latitude,
-          lng: loc.longitude,
-          type: "animal",
-          popupHtml: `<div style="min-width:160px"><strong>${s.name}</strong><br/><a href="/stories/${s.slug}" style="color:#D4870A;font-size:12px">View story →</a></div>`,
-        });
-      });
-    }
-    if (filter !== "animals") {
-      hotels.forEach((h) => {
-        if (h.latitude == null || h.longitude == null) return;
-        out.push({
-          id: `hotel-${h.id}`,
-          lat: Number(h.latitude),
-          lng: Number(h.longitude),
-          type: "hotel",
-          popupHtml: `<div style="min-width:160px"><strong>${h.name}</strong><br/><span style="font-size:11px;color:#666">${h.park || ""}</span><br/><a href="/hotels/${h.id}" style="color:#1A5C3A;font-size:12px">View hotel →</a></div>`,
-        });
-      });
-    }
-    return out;
-  }, [stories, hotels, locations, filter]);
+    if (filter !== "all" && filter !== "stays") return [];
+    return hotels.flatMap((hotel) => {
+      if (hotel.latitude == null || hotel.longitude == null) return [];
+      return [{
+        id: `hotel-${hotel.id}`,
+        lat: Number(hotel.latitude),
+        lng: Number(hotel.longitude),
+        type: "hotel" as const,
+        popupHtml: `<div style="min-width:160px"><strong>${hotel.name}</strong><br/><span style="font-size:11px;color:#666">${hotel.park || "Kenya"}</span><br/><a href="/hotels/${hotel.id}" style="color:#1A5C3A;font-size:12px">View stay →</a></div>`,
+      }];
+    });
+  }, [hotels, filter]);
+
+  const mappedStayCount = hotels.filter((hotel) => hotel.latitude != null && hotel.longitude != null).length;
 
   return (
     <Shell>
-      <div className="mx-auto max-w-7xl space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="mx-auto max-w-7xl space-y-5">
+        <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold">Live Map · Ramani</h1>
-            <p className="text-sm text-muted-foreground">
-              Real-time wildlife tracking and lodges across Kenya.
-            </p>
+            <p className="text-xs font-semibold text-maasai">Ramani · Kenya</p>
+            <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Places to stay</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Published accommodation listings with mapped locations.</p>
           </div>
-          <div className="glass rounded-full p-1 flex gap-1 text-xs font-medium">
-            {(["all", "animals", "hotels"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-3 py-1.5 rounded-full capitalize transition ${
-                  filter === f ? "bg-foreground text-background" : "hover:bg-foreground/10"
-                }`}
-              >
-                {f === "all" ? <MapPin className="inline h-3 w-3 mr-1" /> : f === "animals" ? <PawPrint className="inline h-3 w-3 mr-1" /> : <BedDouble className="inline h-3 w-3 mr-1" />}
-                {f}
-              </button>
-            ))}
+          <div className="flex gap-2" aria-label="Map filters">
+            <Button type="button" variant={filter === "all" ? "secondary" : "outline"} onClick={() => setFilter("all")}><MapPin aria-hidden="true" />All mapped stays</Button>
+            <Button type="button" variant={filter === "stays" ? "secondary" : "outline"} onClick={() => setFilter("stays")}><BedDouble aria-hidden="true" />Stays</Button>
           </div>
-        </div>
+        </header>
+
+        <aside className="flex items-start gap-3 border-y border-border py-4" aria-label="Wildlife location safety notice">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-maasai" aria-hidden="true" />
+          <div className="text-sm leading-relaxed">
+            <p className="font-semibold">Wildlife locations are currently withheld.</p>
+            <p className="mt-1 text-muted-foreground">The two-hour delay is not verified in the data-access layer. Wildlife coordinates and movement paths will remain unavailable here until their safety protections are confirmed.</p>
+            <Button asChild variant="link" className="mt-2 h-auto justify-start px-0"><Link to="/wis">Explore sample WIS stories instead</Link></Button>
+          </div>
+        </aside>
 
         {loading ? (
-          <div className="grid place-items-center h-[60vh]">
-            <Loader2 className="h-6 w-6 animate-spin" />
-          </div>
+          <div className="grid h-[60vh] place-items-center" role="status" aria-label="Loading published stays"><Loader2 className="h-6 w-6 animate-spin" /></div>
+        ) : markers.length > 0 ? (
+          <SafariMap markers={markers} className="h-[65vh] min-h-96 w-full overflow-hidden rounded-lg border border-border shadow-lg" />
         ) : (
-          <SafariMap markers={markers} className="h-[70vh] w-full rounded-3xl overflow-hidden border border-border/40 shadow-xl" />
+          <div className="grid min-h-96 place-items-center border border-dashed border-border px-6 text-center">
+            <div><BedDouble className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" /><h2 className="mt-3 font-display text-2xl">No mapped stays yet</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">Published listings without map coordinates remain available in the stays directory.</p><Button asChild variant="outline" className="mt-5"><Link to="/hotels">Browse stays</Link></Button></div>
+          </div>
         )}
 
-        <div className="grid grid-cols-3 gap-3 text-center text-xs">
-          <div className="glass rounded-xl p-3">
-            <div className="text-2xl font-display font-bold text-[var(--gold)]">
-              {Object.keys(locations).length}
-            </div>
-            <div className="text-muted-foreground">Animals tracked</div>
-          </div>
-          <div className="glass rounded-xl p-3">
-            <div className="text-2xl font-display font-bold text-[var(--forest)]">
-              {hotels.filter((h) => h.latitude != null).length}
-            </div>
-            <div className="text-muted-foreground">Lodges on map</div>
-          </div>
-          <div className="glass rounded-xl p-3">
-            <div className="text-2xl font-display font-bold text-[var(--maasai)]">Live</div>
-            <div className="text-muted-foreground">Updates every 6s</div>
-          </div>
+        <div className="grid grid-cols-2 gap-3 text-center text-xs sm:grid-cols-3">
+          <div className="border-t border-border py-4"><div className="font-display text-2xl font-bold text-forest">{mappedStayCount}</div><div className="mt-1 text-muted-foreground">Published stays mapped</div></div>
+          <div className="border-t border-border py-4"><div className="font-display text-2xl font-bold text-maasai">Withheld</div><div className="mt-1 text-muted-foreground">Wildlife locations</div></div>
+          <div className="col-span-2 border-t border-border py-4 sm:col-span-1"><div className="font-display text-2xl font-bold text-gold">2h</div><div className="mt-1 text-muted-foreground">Required wildlife delay</div></div>
         </div>
       </div>
     </Shell>

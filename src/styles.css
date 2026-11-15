@@ -634,6 +634,8 @@
 
 /* Public editorial surfaces reuse the shared palette without changing portals. */
 .public-home { background: var(--background); }
+.world-coast { --scene: color-mix(in oklab, var(--forest) 70%, var(--ink)); --scene-accent: var(--gold); }
+.world-city { --scene: color-mix(in oklab, var(--ink) 84%, var(--maasai)); --scene-accent: var(--gold); }
 .safari-photo-shade { background: var(--gradient-photo); }
 .safari-photo-bottom { background: var(--gradient-photo-bottom); }
 .safari-hero { min-height: 560px; }
