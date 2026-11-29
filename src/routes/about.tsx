@@ -345,7 +345,7 @@ function AboutPage() {
         <MaasaiDivider />
 
         {/* SUSTAINABILITY */}
-        <Section eyebrow="Sustainability" title="Every journey should leave a positive impact.">
+        <Section id="conservation" eyebrow="Sustainability" title="Every journey should leave a positive impact.">
           <p>
             SAFARI promotes responsible tourism by encouraging eco-friendly travel, supporting
             conservation projects, highlighting community-owned businesses, and helping visitors
