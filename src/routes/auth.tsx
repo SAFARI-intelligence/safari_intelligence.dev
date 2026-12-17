@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/lib/auth";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { Shell } from "@/components/safari/Shell";
 import { Loader2, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { next?: string } =>
+    typeof search["next"] === "string" ? { next: oauthReturnPath(search["next"]) } : {},
   head: () => ({
     meta: [
       { title: "Sign in · SAFARI" },
@@ -20,6 +23,7 @@ type Mode = "signin" | "signup";
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const { user, primaryRole, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<Mode>("signin");
   const [name, setName] = useState("");
@@ -29,12 +33,16 @@ function AuthPage() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!authLoading && user && next) {
+      window.location.replace(next);
+      return;
+    }
     if (!authLoading && user && primaryRole) {
       const dest =
         primaryRole === "admin" ? "/support" : primaryRole === "operator" ? "/partner" : "/hotels";
       navigate({ to: dest });
     }
-  }, [user, primaryRole, authLoading, navigate]);
+  }, [user, primaryRole, authLoading, navigate, next]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +50,7 @@ function AuthPage() {
     setErr(null);
     try {
       if (mode === "signup") {
-        const redirectUrl = `${window.location.origin}/`;
+        const redirectUrl = new URL(next ?? "/", window.location.origin).href;
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -158,8 +166,10 @@ function AuthPage() {
               setErr(null);
               setBusy(true);
               try {
+                const callbackUrl = new URL("/auth", window.location.origin);
+                if (next) callbackUrl.searchParams.set("next", next);
                 const result = await lovable.auth.signInWithOAuth("google", {
-                  redirect_uri: window.location.origin,
+                  redirect_uri: callbackUrl.href,
                 });
                 if (result.error) throw result.error;
               } catch (e: any) {

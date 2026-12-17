@@ -5,8 +5,7 @@ import { parks } from "@/lib/safari-data";
 export default defineTool({
   name: "list_parks",
   title: "List parks",
-  description:
-    "List East African safari parks tracked by SAFARI, with country, live AI sighting counts, weather, status, and highlights.",
+  description: "Browse sample East African park descriptions. This catalog does not contain wildlife tracking data.",
   inputSchema: {
     country: z
       .enum(["Kenya", "Tanzania", "Uganda", "Rwanda"])
@@ -17,10 +16,16 @@ export default defineTool({
   handler: ({ country }) => {
     const rows = parks
       .filter((p) => !country || p.country === country)
-      .map(({ image: _image, ...rest }) => rest);
+      .map(({ id, name, country: parkCountry, highlights }) => ({
+        id,
+        name,
+        country: parkCountry,
+        highlights,
+        sampleData: true,
+      }));
     return {
       content: [{ type: "text", text: JSON.stringify(rows, null, 2) }],
-      structuredContent: { parks: rows },
+      structuredContent: { parks: rows, notice: "Sample park descriptions; not wildlife location data." },
     };
   },
 });

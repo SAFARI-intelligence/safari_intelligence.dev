@@ -6,7 +6,7 @@ export default defineTool({
   name: "list_safari_packages",
   title: "List safari packages",
   description:
-    "Browse bookable SAFARI packages with price in KSh/USD, duration, country, inclusions and rating. Optionally filter by country or max price.",
+    "Browse sample safari package descriptions with indicative KSh/USD prices, duration, country, inclusions and ratings. These examples are not a booking or availability confirmation.",
   inputSchema: {
     country: z.string().optional().describe("Country name filter."),
     maxPriceUsd: z.number().positive().optional().describe("Max package price in USD."),
@@ -16,10 +16,21 @@ export default defineTool({
     const rows = packages
       .filter((p) => !country || p.country.toLowerCase() === country.toLowerCase())
       .filter((p) => !maxPriceUsd || p.priceUsd <= maxPriceUsd)
-      .map(({ image: _image, ...rest }) => rest);
+      .map(({ id, title, subtitle, days, priceKsh, priceUsd, country: packageCountry, includes, rating }) => ({
+        id,
+        title,
+        subtitle,
+        days,
+        priceKsh,
+        priceUsd,
+        country: packageCountry,
+        includes,
+        rating,
+        sampleData: true,
+      }));
     return {
       content: [{ type: "text", text: JSON.stringify(rows, null, 2) }],
-      structuredContent: { packages: rows },
+      structuredContent: { packages: rows, notice: "Sample listings and indicative values; verify availability and pricing before booking." },
     };
   },
 });
